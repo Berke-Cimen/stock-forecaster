@@ -1,6 +1,8 @@
-# 📈 Stock Price Forecasting System
+# 📈 Global Stock Forecasting System
 
-Dünya borsaları için gelişmiş hisse senedi tahmin ve analiz platformu. Gerçek zamanlı fiyat takibi, teknik analiz göstergeleri, ML tabanlı tahminler, K-line patern tanıma, AI analiz ve Türkçe al/sat sinyalleri tek bir sistemde.
+Dünya borsaları için gelişmiş hisse senedi tahmin ve analiz platformu. Gerçek zamanlı fiyat takibi, teknik analiz göstergeleri, ML tabanlı tahminler, K-line patern tanıma, AI analiz ve ülke bazlı özel modüller.
+
+**✨ Türkiye (BIST) · USA (NYSE/NASDAQ) · Avrupa (LSE/Euronext/XETRA) · Asya · Ve 60+ borsa!**
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue.svg)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.109-green.svg)
@@ -18,12 +20,14 @@ Japon şamdan formasyonu analizi ile 61 farklı paterni otomatik olarak tanımla
 - **Devam Paternleri**: Rising Three Methods, Falling Three Methods
 
 ### 🤖 AI Destekli Analiz
-OpenAI GPT-4 veya Anthropic Claude API entegrasyonu ile:
+**Groq API** (ücretsiz, 500K token/gün) veya OpenAI/Claude ile:
 - Kapsamlı teknik ve temel analiz
 - AL/SAT/BEKLE önerileri
 - Güven seviyesi hesaplama
 - Güçlü yanlar ve risk faktörleri
 - Türkçe açıklamalar
+
+**HuggingFace BERT** ile Türkçe duygu analizi (KAP açıklamaları).
 
 *(API key yoksa kural tabanlı fallback analiz kullanılır)*
 
@@ -106,12 +110,53 @@ Türkçe yorumlarla anlaşılır al/sat tavsiyeleri:
 
 ## 🌍 Desteklenen Borsalar
 
-| Bölge | Borsalar |
-|-------|----------|
-| 🇺🇸 **USA** | NYSE, NASDAQ, AMEX |
-| 🇬🇧 **Europe** | LSE, Euronext, DAX, IBEX |
-| 🇯🇵 **Asia** | TSE, SSE, HKEX, BSE, NSE, KOSPI, SGX |
-| 🇨🇦 **Other** | TSX, ASX, B3, DFM |
+| Bölge | Borsalar | Özel Modüller |
+|-------|----------|---------------|
+| 🇹🇷 **Türkiye** | BIST | KAP parser, Türkçe duygu analizi, BIST %10 limitleri, TCMB/TÜİK |
+| 🇺🇸 **USA** | NYSE, NASDAQ, AMEX | YFinance, Finnhub |
+| 🇬🇧 **Avrupa** | LSE, Euronext, XETRA | YFinance, Finnhub |
+| 🇯🇵 **Asya** | TSE, SSE, HKEX, KOSPI, NSE | YFinance |
+| 🇨🇳 **Çin** | Shanghai, Shenzhen | YFinance |
+| 🌏 **Diğer** | TSX, ASX, B3, DFM | 60+ borsa destekli |
+
+### 🇹🇷 Türkiye Özel Modülleri
+
+```
+turkey/
+├── kap_service.py          # KAP - Kamuyu Aydınlatma Platformu
+├── turkish_sentiment.py    # HuggingFace BERT Türkçe duygu analizi
+├── bist_limits.py          # BIST %10 alt/üst limit kuralları
+└── inflation_index.py     # TCMB döviz, TÜİK enflasyon
+```
+
+### 🌐 Ülke Servisleri
+
+```
+countries/
+├── us_service.py    # ABD borsaları (NYSE, NASDAQ, AMEX)
+└── eu_service.py   # Avrupa borsaları (LSE, Euronext, XETRA)
+```
+
+## 🤖 AI Entegrasyonu
+
+### Çift AI API Desteği
+
+| API | Model | Günlük Limit | Kullanım |
+|-----|-------|---------------|----------|
+| **Groq** | Llama 3.3 | 500K tokens | Hızlı, ücretsiz AI analiz |
+| **HuggingFace** | Turkish BERT | - | Türkçe duygu analizi |
+
+### Triple API Veri Kaynağı
+
+```
+┌─────────────────────────────────────┐
+│         Veri Kaynakları              │
+├─────────────┬───────────────────────┤
+│  yFinance   │ Fiyatlar, tarihsel   │
+│  Finnhub    │ Küresel arama, haber │
+│  Alpha V.   │ FX, emtia, döviz     │
+└─────────────┴───────────────────────┘
+```
 
 ## 🏗️ Teknoloji Stack
 
@@ -133,11 +178,14 @@ Türkçe yorumlarla anlaşılır al/sat tavsiyeleri:
 │  │ Patterns │  │AI Analyze│  │Fund Flow │  │Backtest  │   │
 │  │ Service  │  │ Service  │  │ Service  │  │ Service  │   │
 │  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
+│  │ Turkey   │  │ Country  │  │ Global   │  │  Groq    │   │
+│  │ Service  │  │ Services │  │ Data     │  │ Service  │   │
+│  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │
 └────────────────────────────┬────────────────────────────────┘
                              │
 ┌────────────────────────────▼────────────────────────────────┐
-│                     Yahoo Finance API                         │
-│                    Gerçek Zamanlı Veri                       │
+│              Triple API: yFinance · Finnhub · Alpha Vantage │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -159,6 +207,14 @@ npm run dev
 
 ## 📡 API Kullanımı
 
+### 🔎 Global Sembol Arama (Yahoo)
+Tüm dünya borsalarında sembol/şirket araması:
+```bash
+GET /api/search?q=apple&limit=8
+```
+
+> İpucu: Yahoo Finance sembolü zaten suffix ile dönüyorsa (örn: `THYAO.IS`, `VOD.L`, `7203.T`), `exchange` parametresi vermeden direkt kullanabilirsiniz.
+
 ### Hisse Sorgulama
 ```bash
 # Hisse bilgisi
@@ -169,6 +225,13 @@ GET /api/stocks/AAPL/price
 
 # Tarihsel veri
 GET /api/stocks/AAPL/history?period=3mo
+```
+
+### 🧩 MiniMax Prompt (Trade Plan)
+MiniMax’e göndermek için hazır prompt + context üretir (MiniMax çağrısı yapmaz):
+```bash
+GET /api/stocks/AAPL/minimax-prompt
+GET /api/stocks/THYAO/minimax-prompt?exchange=BIST
 ```
 
 ### K-Line Patern Analizi
@@ -291,8 +354,22 @@ stock-forecaster/
 │   │   │   ├── shareholder_service.py # Ortaklık analizi
 │   │   │   ├── backtest_service.py # Backtesting
 │   │   │   ├── prophet_service.py # Prophet tahmin
-│   │   │   └── sentiment_service.py # Duygu analizi
+│   │   │   ├── sentiment_service.py # Duygu analizi
+│   │   │   ├── global_data_service.py # Finnhub API
+│   │   │   ├── groq_service.py   # Groq AI
+│   │   │   ├── rag_service.py    # RAG context
+│   │   │   ├── chat_memory.py   # Chat history
+│   │   │   ├── countries/        # Ülke bazlı servisler
+│   │   │   │   ├── us_service.py
+│   │   │   │   └── eu_service.py
+│   │   │   └── turkey/           # Türkiye özel
+│   │   │       ├── kap_service.py
+│   │   │       ├── turkish_sentiment.py
+│   │   │       ├── bist_limits.py
+│   │   │       └── inflation_index.py
 │   │   └── models/              # Veri modelleri
+│   │       ├── stock.py          # Stock + StockExchange
+│   │       └── turkey_data.py    # BIST özel
 │   └── requirements.txt
 │
 ├── frontend/
@@ -308,6 +385,15 @@ stock-forecaster/
 │   └── package.json
 │
 └── README.md
+```
+
+### Testler
+```
+tests/
+└── unit/                    # Unit testler
+    ├── test_price_service.py
+    ├── test_turkey_services.py
+    └── test_country_services.py
 ```
 
 ## 🎯 Signal Örnekleri
@@ -333,10 +419,17 @@ DEBUG=false
 PORT=8000
 CORS_ORIGIN=http://localhost
 
-# AI Analiz (opsiyonel)
-OPENAI_API_KEY=sk-...
-# veya
-ANTHROPIC_API_KEY=sk-ant-...
+# AI API'leri (en az biri gerekli)
+GROQ_API_KEY=gsk_...           # Groq - Ücretsiz, hızlı
+OPENAI_API_KEY=sk-...          # OpenAI GPT-4
+ANTHROPIC_API_KEY=sk-ant-...   # Claude
+
+# Veri API'leri
+FINNHUB_API_KEY=...            # Finnhub - Küresel veri
+ALPHA_VANTAGE_API_KEY=...      # Alpha Vantage - FX/Emtia
+
+# HuggingFace (Türkçe duygu analizi için)
+HUGGINGFACE_API_KEY=hf_...
 
 # Frontend (.env)
 VITE_API_URL=http://localhost:8000
@@ -353,6 +446,16 @@ VITE_API_URL=http://localhost:8000
 | EMA | Trend | ✅ |
 | VWAP | Hacim | ✅ |
 | Volume | Hacim | ✅ |
+| **K-Line Patterns** | Teknik | ✅ (61) |
+| **AI Analysis** | Yapay Zeka | ✅ |
+| **Fund Flow** | Analiz | ✅ |
+| **Shareholders** | Analiz | ✅ |
+| **Backtesting** | Strateji | ✅ |
+| **Prophet** | Tahmin | ✅ |
+| **WebSocket** | Real-time | ✅ |
+| **Groq AI** | AI | ✅ |
+| **Country Services** | Ülke | ✅ |
+| **Turkey Modules** | Türkiye | ✅ |
 | **K-Line Patterns** | Teknik | ✅ (61) |
 | **AI Analysis** | Yapay Zeka | ✅ |
 | **Fund Flow** | Analiz | ✅ |
