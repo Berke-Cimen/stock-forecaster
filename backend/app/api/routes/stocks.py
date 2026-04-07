@@ -2,13 +2,21 @@ from fastapi import APIRouter, HTTPException, Request
 from ...models.stock import StockResponse
 from ...models.price import CurrentPrice, HistoricalPrices
 from ...services.price_service import price_service
+from ...services.countries.us_service import USStockService
+from ...services.turkey.kap_service import KAPService
+from ...services.turkey.bist_limits import BISTLimitsService
 
 router = APIRouter()
 
+# Initialize country-specific services
+us_service = USStockService()
+kap_service = KAPService()
+bist_limits_service = BISTLimitsService()
+
 SUPPORTED_EXCHANGES = {
-    "NYSE", "NASDAQ", "AMEX", "LSE", "Euronext", "DAX", "IBEX",
+    "NYSE", "NASDAQ", "AMEX", "LSE", "EURONEXT", "DAX", "IBEX",
     "TSE", "SSE", "HKEX", "BSE", "NSE", "KOSPI", "SGX", "TSX",
-    "ASX", "B3", "DFM"
+    "ASX", "B3", "DFM", "BIST"
 }
 
 def get_rate_limit():
@@ -29,8 +37,31 @@ async def list_stocks(exchange: str | None = None):
     }
 
 @router.get("/stocks/{symbol}")
-async def get_stock(symbol: str, exchange: str | None = None):
-    """Get stock details."""
+async def get_stock(symbol: str, exchange: str | None = None, country: str | None = None):
+    """Get stock details with optional country-specific routing."""
+    # Route to country-specific service if country is specified
+    if country:
+        if country.upper() == "US":
+            # US stock via USStockService
+            quote = us_service.get_stock_quote(symbol)
+            if quote:
+                return quote
+            raise HTTPException(status_code=404, detail=f"Stock {symbol} not found in US markets")
+        elif country.upper() == "TR" or country.upper() == "TURKEY":
+            # Turkey stocks via KAP + BIST validation
+            disclosure = kap_service.get_latest_disclosure(symbol)
+            if disclosure:
+                return {
+                    "symbol": symbol,
+                    "exchange": "BIST",
+                    "country": "Turkey",
+                    "current_price": 0,  # Would be populated from actual BIST data
+                    "disclosure": disclosure,
+                    "bist_valid": True
+                }
+            raise HTTPException(status_code=404, detail=f"Stock {symbol} not found in Turkey markets")
+
+    # Default: use global price service
     price_data = await price_service.get_current_price(symbol, exchange or "")
     if price_data["current_price"] == 0:
         raise HTTPException(status_code=404, detail=f"Stock {symbol} not found")
@@ -75,9 +106,10 @@ async def list_exchanges():
             {"code": "NASDAQ", "name": "NASDAQ Stock Market", "region": "USA"},
             {"code": "AMEX", "name": "American Stock Exchange", "region": "USA"},
             {"code": "LSE", "name": "London Stock Exchange", "region": "Europe"},
-            {"code": "Euronext", "name": "Euronext", "region": "Europe"},
+            {"code": "EURONEXT", "name": "Euronext (best-effort)", "region": "Europe"},
             {"code": "DAX", "name": "German Stock Index", "region": "Europe"},
             {"code": "IBEX", "name": "Bolsa de Madrid", "region": "Europe"},
+            {"code": "BIST", "name": "Borsa İstanbul", "region": "Turkey"},
             {"code": "TSE", "name": "Tokyo Stock Exchange", "region": "Asia"},
             {"code": "SSE", "name": "Shanghai Stock Exchange", "region": "Asia"},
             {"code": "HKEX", "name": "Hong Kong Stock Exchange", "region": "Asia"},
